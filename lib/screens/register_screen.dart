@@ -18,15 +18,43 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _usernameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
 
+  void _onFieldChanged() {
+    setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _emailController.addListener(_onFieldChanged);
+    _passwordController.addListener(_onFieldChanged);
+    _confirmPasswordController.addListener(_onFieldChanged);
+  }
+
   @override
   void dispose() {
+    _emailController.removeListener(_onFieldChanged);
+    _passwordController.removeListener(_onFieldChanged);
+    _confirmPasswordController.removeListener(_onFieldChanged);
     _usernameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
+    _confirmPasswordController.dispose();
     super.dispose();
+  }
+
+  String? _validateConfirmPassword(String? value) {
+    final confirmPassword = value ?? '';
+    if (confirmPassword.isEmpty) {
+      return 'Confirm password is required.';
+    }
+    if (confirmPassword != _passwordController.text) {
+      return 'Passwords do not match.';
+    }
+    return null;
   }
 
   void _submit() {
@@ -68,7 +96,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 10),
                 const Text(
-                  'Join us today! Enter your detail to get started.',
+                  'Join us today! Enter your details to get started.',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
                 ),
@@ -93,6 +121,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   textInputAction: TextInputAction.next,
                   validator: emailFieldValidator,
                 ),
+                const SizedBox(height: 6),
+                _EmailRequirementsBox(email: _emailController.text),
                 const SizedBox(height: 24),
                 const _FieldLabel('Password:'),
                 const SizedBox(height: 5),
@@ -107,28 +137,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     () => _obscurePassword = !_obscurePassword,
                   ),
                 ),
+                const SizedBox(height: 6),
+                _PasswordRequirementsBox(password: _passwordController.text),
                 const SizedBox(height: 24),
                 const _FieldLabel('Confirm password:'),
                 const SizedBox(height: 5),
                 AppFormField(
                   icon: Icons.lock_outline,
                   hint: 'Confirm your password:',
+                  controller: _confirmPasswordController,
                   textInputAction: TextInputAction.done,
-                  validator: (value) {
-                    final requiredError =
-                        requiredFieldValidator(value, 'Confirm password');
-                    if (requiredError != null) {
-                      return requiredError;
-                    }
-                    if (value != _passwordController.text) {
-                      return 'Passwords do not match.';
-                    }
-                    return null;
-                  },
+                  validator: _validateConfirmPassword,
                   obscureText: _obscureConfirmPassword,
                   onToggleObscure: () => setState(
                     () => _obscureConfirmPassword = !_obscureConfirmPassword,
                   ),
+                ),
+                const SizedBox(height: 6),
+                _ConfirmPasswordRequirementBox(
+                  password: _passwordController.text,
+                  confirmPassword: _confirmPasswordController.text,
                 ),
                 const SizedBox(height: 16),
                 const Text.rich(
@@ -140,7 +168,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     children: [
                       TextSpan(
-                          text: 'By creating an account, you agree to our\n'),
+                        text: 'By creating an account, you agree to our\n',
+                      ),
                       TextSpan(
                         text: 'Terms & Conditions . Privacy Policy.',
                         style: TextStyle(color: AppTheme.primary),
@@ -202,6 +231,124 @@ class _FieldLabel extends StatelessWidget {
         fontWeight: FontWeight.w500,
         color: AppTheme.textDark,
       ),
+    );
+  }
+}
+
+class _RequirementRow extends StatelessWidget {
+  const _RequirementRow({required this.met, required this.text});
+
+  final bool met;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = met ? Colors.green.shade700 : AppTheme.textMuted;
+    return Padding(
+      padding: const EdgeInsets.only(top: 3),
+      child: Row(
+        children: [
+          Icon(
+            met ? Icons.check_circle_outline : Icons.radio_button_unchecked,
+            size: 14,
+            color: color,
+          ),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(fontSize: 11.5, color: color),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmailRequirementsBox extends StatelessWidget {
+  const _EmailRequirementsBox({required this.email});
+
+  final String email;
+
+  @override
+  Widget build(BuildContext context) {
+    final trimmed = email.trim();
+    final parts = trimmed.split('@');
+    final hasAtAndNoSpace =
+        trimmed.isNotEmpty && !trimmed.contains(' ') && parts.length == 2;
+    final localPart = hasAtAndNoSpace ? parts[0] : '';
+    final domainPart = hasAtAndNoSpace ? parts[1] : '';
+
+    final localValid = localPart.length >= 4 &&
+        RegExp(r'^[A-Za-z][A-Za-z0-9._-]*[A-Za-z0-9_]$').hasMatch(localPart) &&
+        !localPart.contains('..');
+    final domainValid =
+        RegExp(r'^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$')
+            .hasMatch(domainPart);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _RequirementRow(
+          met: localValid,
+          text: 'At least 4 characters before @ (e.g., shena.corpin)',
+        ),
+        _RequirementRow(
+          met: hasAtAndNoSpace && domainValid,
+          text: 'Valid domain format without spaces (e.g., @gmail.com)',
+        ),
+      ],
+    );
+  }
+}
+
+class _PasswordRequirementsBox extends StatelessWidget {
+  const _PasswordRequirementsBox({required this.password});
+
+  final String password;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _RequirementRow(
+          met: password.length >= 8,
+          text: 'At least 8 characters',
+        ),
+        _RequirementRow(
+          met: RegExp(r'[A-Z]').hasMatch(password),
+          text: 'At least 1 uppercase letter (A–Z)',
+        ),
+        _RequirementRow(
+          met: RegExp(r'\d').hasMatch(password),
+          text: 'At least 1 number (0–9)',
+        ),
+        _RequirementRow(
+          met: RegExp(r'[!@#$%^&*(),.?":{}|<>_\-]').hasMatch(password),
+          text: 'At least 1 special character (!@#\$%^&*...)',
+        ),
+      ],
+    );
+  }
+}
+
+class _ConfirmPasswordRequirementBox extends StatelessWidget {
+  const _ConfirmPasswordRequirementBox({
+    required this.password,
+    required this.confirmPassword,
+  });
+
+  final String password;
+  final String confirmPassword;
+
+  @override
+  Widget build(BuildContext context) {
+    final matches = confirmPassword.isNotEmpty && confirmPassword == password;
+    return _RequirementRow(
+      met: matches,
+      text: 'Must match your password above',
     );
   }
 }

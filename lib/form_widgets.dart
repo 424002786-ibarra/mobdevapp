@@ -92,17 +92,53 @@ String? usernameFieldValidator(String? value) {
 }
 
 String? passwordFieldValidator(String? value) {
-  return requiredFieldValidator(value, 'Password');
+  final password = value ?? '';
+  if (password.isEmpty) {
+    return 'Password is required.';
+  }
+  if (password.length < 8) {
+    return 'Password must be at least 8 characters.';
+  }
+  if (!RegExp(r'[A-Z]').hasMatch(password)) {
+    return 'Password must include at least one uppercase letter.';
+  }
+  if (!RegExp(r'\d').hasMatch(password)) {
+    return 'Password must include at least one number.';
+  }
+  if (!RegExp(r'[!@#$%^&*(),.?":{}|<>_\-]').hasMatch(password)) {
+    return 'Password must include at least one special character.';
+  }
+  return null;
 }
 
 String? emailFieldValidator(String? value) {
-  final requiredError = requiredFieldValidator(value, 'Email');
-  if (requiredError != null) {
-    return requiredError;
+  final email = (value ?? '').trim();
+  if (email.isEmpty) {
+    return 'Email is required.';
+  }
+  if (email.contains(' ')) {
+    return 'Email must not contain spaces.';
   }
 
-  if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value!.trim())) {
-    return 'Enter a valid email address.';
+  final parts = email.split('@');
+  if (parts.length != 2) {
+    return 'Please enter a valid email address.';
   }
+
+  final localPart = parts[0];
+  final domainPart = parts[1];
+
+  if (localPart.length < 4) {
+    return 'Email username before @ must be at least 4 characters.';
+  }
+  if (!RegExp(r'^[A-Za-z][A-Za-z0-9._-]*[A-Za-z0-9_]$').hasMatch(localPart) ||
+      localPart.contains('..')) {
+    return 'Please enter a valid email username before @.';
+  }
+  if (!RegExp(r'^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$')
+      .hasMatch(domainPart)) {
+    return 'Please enter a valid email domain (e.g., name@gmail.com).';
+  }
+
   return null;
 }
