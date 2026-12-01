@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import 'book.dart';
 import 'library_storage.dart';
-import 'sample_books.dart';
 
 class Library {
   Library._();
@@ -21,7 +20,7 @@ class Library {
   ];
 
   String userName = 'Reader';
-  final List<Book> books = buildSampleBooks();
+  final List<Book> books = [];
   final List<Book> importedBooks = [];
   Future<void> _saveQueue = Future<void>.value();
   bool _initialized = false;
