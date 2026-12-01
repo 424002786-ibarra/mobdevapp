@@ -119,3 +119,9 @@ The welcome, login, and register links navigate between screens. Authentication,
 password recovery, and account creation show a message because no backend is configured.
 Login and registration fields accept input and validate required values, email format,
 and matching passwords. The remember-me checkbox and password visibility controls work.
+
+## EPUB library
+Readers can import EPUB files from the bookshelf. The reader follows the EPUB
+spine order, displays manifest-linked cover images, and stores imported book
+content, bookmarks, and reading progress locally on the device. This local
+library is not synced to an account or backend.

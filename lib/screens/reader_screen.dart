@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../data/book.dart';
+import '../data/library.dart';
 import '../theme/app_theme.dart';
 
 class _FontOption {
@@ -108,6 +111,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
         _snack('Bookmark removed.');
       }
     });
+    unawaited(_saveProgress());
+  }
+
+  Future<void> _saveProgress() async {
+    if (_book.persistenceId == null) return;
+    try {
+      await Library.instance.persistProgress();
+    } catch (error) {
+      if (mounted) _snack('Could not save reading progress: $error');
+    }
   }
 
   Future<void> _openSearch() async {
@@ -178,9 +191,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
     return ListenableBuilder(
       listenable: _settings,
       builder: (context, _) {
-        final bg = _settings.dark ? _darkBackground : _pageColors[_settings.theme];
+        final bg =
+            _settings.dark ? _darkBackground : _pageColors[_settings.theme];
         final fg = _settings.dark ? _darkText : AppTheme.textDark;
-        final barColor = _settings.dark ? const Color(0xFF23262B) : Colors.white;
+        final barColor =
+            _settings.dark ? const Color(0xFF23262B) : Colors.white;
 
         return Scaffold(
           backgroundColor: bg,
@@ -242,10 +257,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       PageView.builder(
                         controller: _controller,
                         itemCount: total,
-                        onPageChanged: (i) => setState(() {
-                          _page = i;
-                          _book.lastPage = i;
-                        }),
+                        onPageChanged: (i) {
+                          setState(() {
+                            _page = i;
+                            _book.lastPage = i;
+                          });
+                          unawaited(_saveProgress());
+                        },
                         itemBuilder: (_, i) => _buildPage(i, fg),
                       ),
                       Positioned.fill(
@@ -327,6 +345,22 @@ class _ReaderScreenState extends State<ReaderScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (index == 0) ...[
+            if (_book.coverBytes != null) ...[
+              Center(
+                child: Image.memory(
+                  _book.coverBytes!,
+                  width: 160,
+                  height: 220,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const Icon(
+                    Icons.menu_book,
+                    size: 96,
+                    color: AppTheme.primary,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+            ],
             Text(
               _book.title,
               style: TextStyle(
@@ -336,7 +370,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            Text('by ${_book.author}', style: TextStyle(fontSize: 16, color: fg)),
+            Text('by ${_book.author}',
+                style: TextStyle(fontSize: 16, color: fg)),
             const SizedBox(height: 32),
           ],
           if (page.isChapterStart) ...[
@@ -379,7 +414,8 @@ class _SettingsSheet extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text('Text',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                    style:
+                        TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -429,10 +465,10 @@ class _SettingsSheet extends StatelessWidget {
                       increaseIcon: Icons.text_increase,
                       decreaseTooltip: 'Smaller text',
                       increaseTooltip: 'Larger text',
-                      onDecrease: () => settings.update(() =>
-                          settings.scale = _step(settings.scale, -0.1, 0.8, 1.8)),
-                      onIncrease: () => settings.update(() =>
-                          settings.scale = _step(settings.scale, 0.1, 0.8, 1.8)),
+                      onDecrease: () => settings.update(() => settings.scale =
+                          _step(settings.scale, -0.1, 0.8, 1.8)),
+                      onIncrease: () => settings.update(() => settings.scale =
+                          _step(settings.scale, 0.1, 0.8, 1.8)),
                     ),
                     _Stepper(
                       label: '${(settings.spacing * 100).round()}%',
@@ -449,7 +485,8 @@ class _SettingsSheet extends StatelessWidget {
                 ),
                 const Divider(height: 36),
                 const Text('Light',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                    style:
+                        TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                 Row(
                   children: [
                     const Icon(Icons.brightness_low, size: 20),
@@ -485,7 +522,9 @@ class _SettingsSheet extends StatelessWidget {
                               color: settings.theme == i && !settings.dark
                                   ? AppTheme.primary
                                   : Colors.black12,
-                              width: settings.theme == i && !settings.dark ? 2.5 : 1,
+                              width: settings.theme == i && !settings.dark
+                                  ? 2.5
+                                  : 1,
                             ),
                           ),
                         ),

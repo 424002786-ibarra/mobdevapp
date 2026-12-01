@@ -12,6 +12,8 @@ dependencies:
   epubx: ^4.0.0
   file_picker: ^8.3.7
   html: ^0.15.6
+  path_provider: ^2.1.6
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:

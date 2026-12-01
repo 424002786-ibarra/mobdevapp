@@ -48,7 +48,8 @@ class _BookshelfScreenState extends State<BookshelfScreen> {
       );
       if (!mounted) return;
 
-      _library.addImportedBook(book);
+      await _library.addImportedBook(book);
+      if (!mounted) return;
       setState(() {});
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('"${book.title}" imported successfully.')),
@@ -108,9 +109,28 @@ class _BookshelfScreenState extends State<BookshelfScreen> {
                 for (final book in importedBooks)
                   Card(
                     child: ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: book.color,
-                        child: const Icon(Icons.menu_book, color: Colors.white),
+                      leading: SizedBox(
+                        width: 48,
+                        height: 64,
+                        child: book.coverBytes == null
+                            ? ColoredBox(
+                                color: book.color,
+                                child: const Icon(
+                                  Icons.menu_book,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Image.memory(
+                                book.coverBytes!,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => ColoredBox(
+                                  color: book.color,
+                                  child: const Icon(
+                                    Icons.menu_book,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
                       ),
                       title: Text(book.title),
                       subtitle: Text(book.author),
