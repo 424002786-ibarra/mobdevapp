@@ -1,3 +1,4 @@
+// Chooses a storage backend for the current platform.
 import 'library_storage_stub.dart'
     if (dart.library.io) 'library_storage_io.dart'
     if (dart.library.html) 'library_storage_web.dart' as implementation;

@@ -32,6 +32,7 @@ const _pageColors = [
 const _darkBackground = Color(0xFF16181C);
 const _darkText = Color(0xFFE3E5E8);
 
+/// Holds the display preferences that can be changed in the reader.
 class ReaderSettings extends ChangeNotifier {
   int font = 0;
   double scale = 1.0;
@@ -40,15 +41,18 @@ class ReaderSettings extends ChangeNotifier {
   int theme = 0;
   bool dark = false;
 
+  /// Applies a preference change and tells the reader to rebuild.
   void update(VoidCallback change) {
     change();
     notifyListeners();
   }
 }
 
+/// Keeps setting values within range and rounds them to one decimal place.
 double _step(double value, double delta, double min, double max) =>
     (((value + delta).clamp(min, max)) * 10).round() / 10;
 
+/// Displays a book with page navigation, search, bookmarks, and reading options.
 class ReaderScreen extends StatefulWidget {
   const ReaderScreen({super.key, required this.book});
 
@@ -102,6 +106,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
+  /// Saves the current page and bookmarks without rewriting the book content.
   void _toggleBookmark() {
     setState(() {
       if (!_book.bookmarks.remove(_page)) {
@@ -114,6 +119,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     unawaited(_saveProgress());
   }
 
+  /// Stores the current page and bookmarks without rewriting chapter text.
   Future<void> _saveProgress() async {
     if (_book.persistenceId == null) return;
     try {
@@ -123,6 +129,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     }
   }
 
+  /// Searches the book's pages and jumps to the next matching result.
   Future<void> _openSearch() async {
     final query = await showDialog<String>(
       context: context,
@@ -143,6 +150,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     _snack('"${query.trim()}" was not found.');
   }
 
+  /// Lists the book's chapters and jumps to the selected chapter.
   void _openChapters() {
     showModalBottomSheet<void>(
       context: context,
@@ -172,6 +180,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     );
   }
 
+  /// Opens the sheet with font, spacing, brightness, and color controls.
   void _openSettings() {
     showModalBottomSheet<void>(
       context: context,
@@ -266,6 +275,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                         },
                         itemBuilder: (_, i) => _buildPage(i, fg),
                       ),
+                      // This transparent layer dims the page to match the brightness setting.
                       Positioned.fill(
                         child: IgnorePointer(
                           child: ColoredBox(
@@ -281,6 +291,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     ],
                   ),
                 ),
+                // Keep page jumping and the current page count together at the bottom.
                 Container(
                   color: barColor,
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
@@ -328,6 +339,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     );
   }
 
+  /// Builds one page, including the book details and chapter heading when needed.
   Widget _buildPage(int index, Color fg) {
     final page = _book.pages[index];
     final font = _fonts[_settings.font];
@@ -396,6 +408,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 }
 
+/// Shows the reader's appearance controls in a scrollable bottom sheet.
 class _SettingsSheet extends StatelessWidget {
   const _SettingsSheet({required this.settings});
 
@@ -555,6 +568,7 @@ class _SettingsSheet extends StatelessWidget {
   }
 }
 
+/// Displays a value between decrease and increase controls.
 class _Stepper extends StatelessWidget {
   const _Stepper({
     required this.label,
@@ -608,6 +622,7 @@ class _Stepper extends StatelessWidget {
   }
 }
 
+/// Collects the search phrase entered by the reader.
 class _SearchDialog extends StatefulWidget {
   const _SearchDialog();
 

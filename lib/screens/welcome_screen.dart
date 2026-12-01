@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import 'login_screen.dart';
 import 'register_screen.dart';
 
+/// Offers the main paths into the app: registration, login, and social sign-in.
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
@@ -19,6 +20,7 @@ class WelcomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 28),
+              // The badges sit on top of the welcome illustration.
               SizedBox(
                 height: screenWidth * 0.59,
                 child: Stack(
@@ -159,6 +161,7 @@ class WelcomeScreen extends StatelessWidget {
   }
 }
 
+/// Reusable provider button; its action explains when sign-in is unavailable.
 class _SocialButton extends StatelessWidget {
   const _SocialButton({
     required this.label,
@@ -205,12 +208,14 @@ class _SocialButton extends StatelessWidget {
   }
 }
 
+/// Opens registration while keeping the welcome screen underneath it.
 void _openRegister(BuildContext context) {
   Navigator.of(context).push(
     MaterialPageRoute<void>(builder: (_) => const RegisterScreen()),
   );
 }
 
+/// Explains that this provider is not connected to an authentication service yet.
 void _showAuthUnavailable(BuildContext context, String provider) {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(content: Text('$provider sign-in is not configured yet.')),

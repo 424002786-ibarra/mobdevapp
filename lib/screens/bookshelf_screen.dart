@@ -7,6 +7,7 @@ import '../data/library.dart';
 import '../theme/app_theme.dart';
 import 'reader_screen.dart';
 
+/// Shows imported books and lets the reader add or open an EPUB.
 class BookshelfScreen extends StatefulWidget {
   const BookshelfScreen({super.key});
 
@@ -18,6 +19,7 @@ class _BookshelfScreenState extends State<BookshelfScreen> {
   final _library = Library.instance;
   bool _isImporting = false;
 
+  /// Picks an EPUB, extracts its contents, and saves it to the local library.
   Future<void> _importBook() async {
     if (_isImporting) return;
     setState(() => _isImporting = true);
@@ -64,6 +66,7 @@ class _BookshelfScreenState extends State<BookshelfScreen> {
     }
   }
 
+  /// Opens a book, then refreshes the shelf when the reader closes.
   Future<void> _openBook(Book book) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => ReaderScreen(book: book)),
@@ -109,6 +112,7 @@ class _BookshelfScreenState extends State<BookshelfScreen> {
                 for (final book in importedBooks)
                   Card(
                     child: ListTile(
+                      // Use the EPUB cover when available, or a colored fallback.
                       leading: SizedBox(
                         width: 48,
                         height: 64,
@@ -144,6 +148,7 @@ class _BookshelfScreenState extends State<BookshelfScreen> {
   }
 }
 
+/// Explains how to import the first book when the library is empty.
 class _EmptyBookshelf extends StatelessWidget {
   const _EmptyBookshelf({
     required this.isImporting,

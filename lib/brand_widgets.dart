@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'theme/app_theme.dart';
 
+/// Shows the app logo as a circle at the requested size.
 class BrandLogo extends StatelessWidget {
   const BrandLogo({super.key, required this.size});
 
@@ -20,6 +21,7 @@ class BrandLogo extends StatelessWidget {
   }
 }
 
+/// Draws the EbookConnect wordmark with its two brand colors.
 class BrandName extends StatelessWidget {
   const BrandName({super.key, this.fontSize = 19});
 
@@ -47,6 +49,7 @@ class BrandName extends StatelessWidget {
   }
 }
 
+/// A full-width primary button shared by the app's main screens.
 class PrimaryActionButton extends StatelessWidget {
   const PrimaryActionButton({
     super.key,

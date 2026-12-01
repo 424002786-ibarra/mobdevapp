@@ -7,6 +7,7 @@ import 'package:html/parser.dart' as html_parser;
 
 import 'book.dart';
 
+/// Reads an EPUB file and returns the book data used by the app.
 Future<Book> importEpub(
   Uint8List bytes, {
   required String fallbackTitle,
@@ -25,6 +26,7 @@ Future<Book> importEpub(
   );
 }
 
+/// Builds chapters in spine order, then finds the book title, author, and cover.
 Book bookFromEpub(
   EpubBook epub, {
   required String fallbackTitle,
@@ -79,6 +81,7 @@ Book bookFromEpub(
   collectNavigationTitles(epub.Schema?.Navigation?.NavMap?.Points);
 
   for (final spineItem in spineItems) {
+    // Non-linear spine entries are supplementary, so they are not read as chapters.
     if (spineItem.IsLinear == false) continue;
 
     final manifestItem = manifestItems.cast<EpubManifestItem?>().firstWhere(
@@ -119,6 +122,7 @@ Book bookFromEpub(
   );
 }
 
+/// Normalizes EPUB paths so encoded links match files listed in the manifest.
 String _normalizeHref(String href) {
   final withoutAnchor = href.split('#').first.split('?').first;
   final decoded = Uri.decodeFull(withoutAnchor).replaceAll('\\', '/');
@@ -134,6 +138,7 @@ String _normalizeHref(String href) {
   return segments.join('/');
 }
 
+/// Finds the cover image using either EPUB 2 metadata or the EPUB 3 manifest.
 Uint8List? _findCoverBytes(
   EpubBook epub,
   List<EpubManifestItem> manifestItems,
@@ -175,6 +180,7 @@ Uint8List? _findCoverBytes(
   return null;
 }
 
+/// Extracts readable text while keeping paragraph breaks and image alt text.
 String _htmlToText(String html) {
   final body = html_parser.parse(html).body;
   if (body == null) return '';

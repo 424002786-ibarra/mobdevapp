@@ -1,3 +1,4 @@
+/// Reports unsupported storage instead of silently losing the reader's data.
 Future<String?> readStoredLibrary() async {
   throw UnsupportedError('Persistent library storage is not supported here.');
 }

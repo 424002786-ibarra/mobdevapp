@@ -5,6 +5,7 @@ import '../data/library.dart';
 import '../theme/app_theme.dart';
 import 'bookshelf_screen.dart';
 
+/// Confirms the entered details and lets the reader continue to the bookshelf.
 class RegistrationConfirmationScreen extends StatelessWidget {
   const RegistrationConfirmationScreen({
     super.key,

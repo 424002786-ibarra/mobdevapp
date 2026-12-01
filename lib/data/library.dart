@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'book.dart';
 import 'library_storage.dart';
 
+/// Keeps the device library in memory and saves imported books between launches.
 class Library {
   Library._();
 
@@ -26,6 +27,7 @@ class Library {
   bool _initialized = false;
   int _nextBookId = 0;
 
+  /// Loads saved books and progress before the bookshelf is shown.
   Future<void> initialize() async {
     if (_initialized) return;
     final saved = await readStoredLibrary();
@@ -64,8 +66,10 @@ class Library {
   String _newPersistenceId() =>
       '${DateTime.now().microsecondsSinceEpoch}-${_nextBookId++}';
 
+  /// Picks a fallback cover color for books that have no cover image.
   Color nextCoverColor() => coverColors[books.length % coverColors.length];
 
+  /// Sets the display name used by the local sign-in flow.
   void signInAs(String emailOrName) {
     final raw =
         emailOrName.contains('@') ? emailOrName.split('@').first : emailOrName;
@@ -77,6 +81,7 @@ class Library {
 
   void addBook(Book book) => books.insert(0, book);
 
+  /// Adds a book to both lists and saves it; removes it again if saving fails.
   Future<void> addImportedBook(Book book) async {
     book.persistenceId ??= _newPersistenceId();
     importedBooks.insert(0, book);
@@ -95,6 +100,7 @@ class Library {
       importedBooks.map((book) => book.toJson()).toList(),
     );
     final save = _saveQueue.then((_) => writeStoredLibrary(snapshot));
+    // Keep later writes available; this returned future still reports failures.
     _saveQueue = save.then<void>(
       (_) {},
       onError: (Object _, StackTrace __) {},
@@ -102,6 +108,7 @@ class Library {
     return save;
   }
 
+  /// Saves only positions and bookmarks so page turns don't rewrite book text.
   Future<void> persistProgress() {
     final progress = <String, Object?>{};
     for (final book in importedBooks) {

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+/// A chapter's title and extracted text.
 class Chapter {
   const Chapter({required this.title, required this.body});
 
@@ -12,6 +13,7 @@ class Chapter {
   final String body;
 }
 
+/// A page's paragraphs and the chapter it begins in.
 class BookPage {
   const BookPage({
     required this.chapterIndex,
@@ -24,6 +26,7 @@ class BookPage {
   final List<String> paragraphs;
 }
 
+/// Holds a book's chapters, cover, reading position, and bookmarks.
 class Book {
   Book({
     required this.title,
@@ -46,8 +49,10 @@ class Book {
 
   List<BookPage>? _pages;
 
+  /// Creates the page list only when the reader first needs it.
   List<BookPage> get pages => _pages ??= _paginate();
 
+  /// Restores a saved book and its reading state from JSON.
   factory Book.fromJson(Map<String, dynamic> json) {
     final book = Book(
       title: json['title'] as String,
@@ -73,6 +78,7 @@ class Book {
     return book;
   }
 
+  /// Converts the book and its saved state into data for local storage.
   Map<String, Object?> toJson() => {
         'title': title,
         'author': author,
@@ -88,14 +94,17 @@ class Book {
         'bookmarks': bookmarks.toList()..sort(),
       };
 
+  /// Returns how much of the book has been read as a value from 0 to 1.
   double get progress {
     if (pages.isEmpty) return 0;
     return ((lastPage + 1) / pages.length).clamp(0.0, 1.0);
   }
 
+  /// Finds the first page belonging to the requested chapter.
   int chapterStartPage(int chapterIndex) =>
       pages.indexWhere((p) => p.chapterIndex == chapterIndex);
 
+  /// Splits chapters into reader pages without losing empty chapters.
   List<BookPage> _paginate() {
     const pageLimit = 1100;
     final result = <BookPage>[];
