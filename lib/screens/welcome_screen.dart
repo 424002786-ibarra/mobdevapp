@@ -109,20 +109,19 @@ class WelcomeScreen extends StatelessWidget {
                     _SocialButton(
                       label: 'Continue with Google',
                       image: 'assets/images/google-color.png',
-                      onPressed: () => _showAuthUnavailable(context, 'Google'),
+                      onPressed: () => _openLogin(context),
                     ),
                     const SizedBox(height: 14),
                     _SocialButton(
                       label: 'Continue with Github',
                       image: 'assets/images/github.png',
-                      onPressed: () => _showAuthUnavailable(context, 'GitHub'),
+                      onPressed: () => _openLogin(context),
                     ),
                     const SizedBox(height: 14),
                     _SocialButton(
                       label: 'Continue with Facebook',
                       image: 'assets/images/facebook-logo.png',
-                      onPressed: () =>
-                          _showAuthUnavailable(context, 'Facebook'),
+                      onPressed: () => _openLogin(context),
                     ),
                   ],
                 ),
@@ -137,11 +136,7 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   TextButton(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const LoginScreen(),
-                      ),
-                    ),
+                    onPressed: () => _openLogin(context),
                     style: TextButton.styleFrom(
                       foregroundColor: AppTheme.primary,
                       padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -161,7 +156,7 @@ class WelcomeScreen extends StatelessWidget {
   }
 }
 
-/// Reusable provider button; its action explains when sign-in is unavailable.
+/// Reusable provider button that opens the app's login screen.
 class _SocialButton extends StatelessWidget {
   const _SocialButton({
     required this.label,
@@ -215,10 +210,10 @@ void _openRegister(BuildContext context) {
   );
 }
 
-/// Explains that this provider is not connected to an authentication service yet.
-void _showAuthUnavailable(BuildContext context, String provider) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text('$provider sign-in is not configured yet.')),
+/// Opens the app's login screen.
+void _openLogin(BuildContext context) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
   );
 }
 
