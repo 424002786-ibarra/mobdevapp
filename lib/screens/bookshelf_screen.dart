@@ -74,6 +74,42 @@ class _BookshelfScreenState extends State<BookshelfScreen> {
     if (mounted) setState(() {});
   }
 
+  /// Confirms removal before deleting the book from local storage.
+  Future<void> _deleteBook(Book book) async {
+    final shouldDelete = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Remove book?'),
+        content: Text('Remove "${book.title}" from your bookshelf?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (shouldDelete != true || !mounted) return;
+
+    try {
+      await _library.removeImportedBook(book);
+      if (!mounted) return;
+      setState(() {});
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('"${book.title}" removed from your bookshelf.')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not remove "${book.title}": $error')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final importedBooks = _library.importedBooks;
@@ -138,7 +174,14 @@ class _BookshelfScreenState extends State<BookshelfScreen> {
                       ),
                       title: Text(book.title),
                       subtitle: Text(book.author),
-                      trailing: const Icon(Icons.chevron_right),
+                      trailing: IconButton(
+                        tooltip: 'Delete ${book.title}',
+                        onPressed: () => _deleteBook(book),
+                        icon: Icon(
+                          Icons.delete_outline,
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
                       onTap: () => _openBook(book),
                     ),
                   ),

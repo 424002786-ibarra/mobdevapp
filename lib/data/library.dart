@@ -95,6 +95,24 @@ class Library {
     }
   }
 
+  /// Removes an imported book from the in-memory library and saved library.
+  Future<void> removeImportedBook(Book book) async {
+    final importedIndex = importedBooks.indexOf(book);
+    if (importedIndex < 0) return;
+
+    final bookIndex = books.indexOf(book);
+    importedBooks.removeAt(importedIndex);
+    if (bookIndex >= 0) books.removeAt(bookIndex);
+
+    try {
+      await persistLibrary();
+    } catch (_) {
+      importedBooks.insert(importedIndex, book);
+      if (bookIndex >= 0) books.insert(bookIndex, book);
+      rethrow;
+    }
+  }
+
   Future<void> persistLibrary() {
     final snapshot = jsonEncode(
       importedBooks.map((book) => book.toJson()).toList(),
