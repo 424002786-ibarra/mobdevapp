@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+/// Shared colors and Material theme settings for the app.
 class AppTheme {
   static const Color primary = Color(0xFF4935F5);
   static const Color logoBlue = Color(0xFF1674D2);
@@ -8,6 +9,7 @@ class AppTheme {
   static const Color textDark = Color(0xFF20242A);
   static const Color textMuted = Color(0xFF59616B);
 
+  /// Builds the light theme from the app's primary color and typography.
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,

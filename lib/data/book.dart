@@ -1,5 +1,9 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
+/// A chapter's title and extracted text.
 class Chapter {
   const Chapter({required this.title, required this.body});
 
@@ -9,6 +13,7 @@ class Chapter {
   final String body;
 }
 
+/// A page's paragraphs and the chapter it begins in.
 class BookPage {
   const BookPage({
     required this.chapterIndex,
@@ -21,35 +26,85 @@ class BookPage {
   final List<String> paragraphs;
 }
 
+/// Holds a book's chapters, cover, reading position, and bookmarks.
 class Book {
   Book({
     required this.title,
     required this.author,
     required this.color,
     required this.chapters,
+    this.coverBytes,
   });
 
   final String title;
   final String author;
   final Color color;
   final List<Chapter> chapters;
+  final Uint8List? coverBytes;
 
   bool started = false;
   int lastPage = 0;
+  String? persistenceId;
   final Set<int> bookmarks = <int>{};
 
   List<BookPage>? _pages;
 
+  /// Creates the page list only when the reader first needs it.
   List<BookPage> get pages => _pages ??= _paginate();
 
+  /// Restores a saved book and its reading state from JSON.
+  factory Book.fromJson(Map<String, dynamic> json) {
+    final book = Book(
+      title: json['title'] as String,
+      author: json['author'] as String,
+      color: Color((json['color'] as num).toInt()),
+      coverBytes: json['cover'] == null
+          ? null
+          : Uint8List.fromList(base64Decode(json['cover'] as String)),
+      chapters: (json['chapters'] as List<dynamic>)
+          .map((chapter) => Chapter(
+                title: (chapter as Map<String, dynamic>)['title'] as String,
+                body: chapter['body'] as String,
+              ))
+          .toList(),
+    )
+      ..started = json['started'] as bool? ?? false
+      ..lastPage = json['lastPage'] as int? ?? 0
+      ..persistenceId = json['id'] as String?
+      ..bookmarks.addAll(
+        (json['bookmarks'] as List<dynamic>? ?? const <dynamic>[])
+            .map((page) => page as int),
+      );
+    return book;
+  }
+
+  /// Converts the book and its saved state into data for local storage.
+  Map<String, Object?> toJson() => {
+        'title': title,
+        'author': author,
+        'id': persistenceId,
+        'color': color.toARGB32(),
+        'cover': coverBytes == null ? null : base64Encode(coverBytes!),
+        'chapters': [
+          for (final chapter in chapters)
+            {'title': chapter.title, 'body': chapter.body},
+        ],
+        'started': started,
+        'lastPage': lastPage,
+        'bookmarks': bookmarks.toList()..sort(),
+      };
+
+  /// Returns how much of the book has been read as a value from 0 to 1.
   double get progress {
     if (pages.isEmpty) return 0;
     return ((lastPage + 1) / pages.length).clamp(0.0, 1.0);
   }
 
+  /// Finds the first page belonging to the requested chapter.
   int chapterStartPage(int chapterIndex) =>
       pages.indexWhere((p) => p.chapterIndex == chapterIndex);
 
+  /// Splits chapters into reader pages without losing empty chapters.
   List<BookPage> _paginate() {
     const pageLimit = 1100;
     final result = <BookPage>[];
@@ -65,6 +120,7 @@ class Book {
       var current = <String>[];
       var length = 0;
       var first = true;
+      var hasPage = false;
 
       for (final p in paragraphs) {
         if (current.isNotEmpty && length + p.length > pageLimit) {
@@ -73,6 +129,7 @@ class Book {
             isChapterStart: first,
             paragraphs: current,
           ));
+          hasPage = true;
           first = false;
           current = <String>[];
           length = 0;
@@ -86,6 +143,15 @@ class Book {
           chapterIndex: c,
           isChapterStart: first,
           paragraphs: current,
+        ));
+        hasPage = true;
+      }
+
+      if (!hasPage) {
+        result.add(BookPage(
+          chapterIndex: c,
+          isChapterStart: true,
+          paragraphs: const <String>[],
         ));
       }
     }

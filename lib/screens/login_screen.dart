@@ -7,6 +7,7 @@ import '../theme/app_theme.dart';
 import 'bookshelf_screen.dart';
 import 'register_screen.dart';
 
+/// Collects login details and opens the bookshelf after local validation.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -28,6 +29,7 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  /// Validates the form and continues with the entered name or email.
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
       // No backend yet: any valid email/password opens the bookshelf.
@@ -206,6 +208,7 @@ class _FieldLabel extends StatelessWidget {
   }
 }
 
+/// Displays a social sign-in icon and its unavailable-service message.
 class _SocialIcon extends StatelessWidget {
   const _SocialIcon({required this.image, required this.provider});
 
@@ -235,6 +238,7 @@ class _SocialIcon extends StatelessWidget {
   }
 }
 
+/// Shows a message for actions that need a backend which is not configured.
 void _showUnavailableMessage(BuildContext context, String action) {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(content: Text('$action is not configured yet.')),

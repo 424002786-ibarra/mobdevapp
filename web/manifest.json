@@ -1,11 +1,11 @@
 {
-    "name": "ibarra_andrewkim_week14",
-    "short_name": "ibarra_andrewkim_week14",
+    "name": "EbookConnect",
+    "short_name": "EbookConnect",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "EbookConnect eBook reader.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

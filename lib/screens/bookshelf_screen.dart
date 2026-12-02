@@ -7,6 +7,7 @@ import '../data/library.dart';
 import '../theme/app_theme.dart';
 import 'reader_screen.dart';
 
+/// Shows imported books and lets the reader add or open an EPUB.
 class BookshelfScreen extends StatefulWidget {
   const BookshelfScreen({super.key});
 
@@ -18,6 +19,7 @@ class _BookshelfScreenState extends State<BookshelfScreen> {
   final _library = Library.instance;
   bool _isImporting = false;
 
+  /// Picks an EPUB, extracts its contents, and saves it to the local library.
   Future<void> _importBook() async {
     if (_isImporting) return;
     setState(() => _isImporting = true);
@@ -48,7 +50,8 @@ class _BookshelfScreenState extends State<BookshelfScreen> {
       );
       if (!mounted) return;
 
-      _library.addImportedBook(book);
+      await _library.addImportedBook(book);
+      if (!mounted) return;
       setState(() {});
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('"${book.title}" imported successfully.')),
@@ -63,6 +66,7 @@ class _BookshelfScreenState extends State<BookshelfScreen> {
     }
   }
 
+  /// Opens a book, then refreshes the shelf when the reader closes.
   Future<void> _openBook(Book book) async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => ReaderScreen(book: book)),
@@ -108,9 +112,29 @@ class _BookshelfScreenState extends State<BookshelfScreen> {
                 for (final book in importedBooks)
                   Card(
                     child: ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: book.color,
-                        child: const Icon(Icons.menu_book, color: Colors.white),
+                      // Use the EPUB cover when available, or a colored fallback.
+                      leading: SizedBox(
+                        width: 48,
+                        height: 64,
+                        child: book.coverBytes == null
+                            ? ColoredBox(
+                                color: book.color,
+                                child: const Icon(
+                                  Icons.menu_book,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Image.memory(
+                                book.coverBytes!,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => ColoredBox(
+                                  color: book.color,
+                                  child: const Icon(
+                                    Icons.menu_book,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
                       ),
                       title: Text(book.title),
                       subtitle: Text(book.author),
@@ -124,6 +148,7 @@ class _BookshelfScreenState extends State<BookshelfScreen> {
   }
 }
 
+/// Explains how to import the first book when the library is empty.
 class _EmptyBookshelf extends StatelessWidget {
   const _EmptyBookshelf({
     required this.isImporting,

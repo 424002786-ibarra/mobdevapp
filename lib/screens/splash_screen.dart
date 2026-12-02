@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../brand_widgets.dart';
 import '../theme/app_theme.dart';
 
+/// Displays the app logo and name while the splash route is shown.
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
 

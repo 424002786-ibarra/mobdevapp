@@ -6,6 +6,7 @@ import '../theme/app_theme.dart';
 import 'login_screen.dart';
 import 'registration_confirmation_screen.dart';
 
+/// Collects account details and shows live email and password requirements.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -22,6 +23,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
 
+  /// Refreshes the requirement hints whenever one of their fields changes.
   void _onFieldChanged() {
     setState(() {});
   }
@@ -46,6 +48,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
+  /// Checks that the confirmation is present and matches the password.
   String? _validateConfirmPassword(String? value) {
     final confirmPassword = value ?? '';
     if (confirmPassword.isEmpty) {
@@ -57,6 +60,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return null;
   }
 
+  /// Shows the confirmation screen only after every field passes validation.
   void _submit() {
     if (_formKey.currentState?.validate() ?? false) {
       Navigator.of(context).pushReplacement(
@@ -235,6 +239,7 @@ class _FieldLabel extends StatelessWidget {
   }
 }
 
+/// Shows whether a single registration requirement has been met.
 class _RequirementRow extends StatelessWidget {
   const _RequirementRow({required this.met, required this.text});
 
@@ -266,6 +271,7 @@ class _RequirementRow extends StatelessWidget {
   }
 }
 
+/// Displays live checks for the email name and domain.
 class _EmailRequirementsBox extends StatelessWidget {
   const _EmailRequirementsBox({required this.email});
 
@@ -303,6 +309,7 @@ class _EmailRequirementsBox extends StatelessWidget {
   }
 }
 
+/// Displays live checks for password length and character requirements.
 class _PasswordRequirementsBox extends StatelessWidget {
   const _PasswordRequirementsBox({required this.password});
 
@@ -334,6 +341,7 @@ class _PasswordRequirementsBox extends StatelessWidget {
   }
 }
 
+/// Shows whether the confirmation field matches the password.
 class _ConfirmPasswordRequirementBox extends StatelessWidget {
   const _ConfirmPasswordRequirementBox({
     required this.password,

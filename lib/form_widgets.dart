@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'theme/app_theme.dart';
 
+/// A shared text field with optional validation and password visibility control.
 class AppFormField extends StatelessWidget {
   const AppFormField({
     super.key,
@@ -80,6 +81,7 @@ class AppFormField extends StatelessWidget {
   }
 }
 
+/// Returns an error when a required value is missing.
 String? requiredFieldValidator(String? value, String label) {
   if (value == null || value.trim().isEmpty) {
     return '$label is required.';
@@ -91,6 +93,7 @@ String? usernameFieldValidator(String? value) {
   return requiredFieldValidator(value, 'Username');
 }
 
+/// Applies the app's minimum length and character rules to a password.
 String? passwordFieldValidator(String? value) {
   final password = value ?? '';
   if (password.isEmpty) {
@@ -111,6 +114,7 @@ String? passwordFieldValidator(String? value) {
   return null;
 }
 
+/// Checks that an email has an allowed username and a valid domain.
 String? emailFieldValidator(String? value) {
   final email = (value ?? '').trim();
   if (email.isEmpty) {

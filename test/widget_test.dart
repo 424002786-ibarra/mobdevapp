@@ -65,6 +65,26 @@ void main() {
     expect(find.text('Login to your account'), findsOneWidget);
   });
 
+  testWidgets('social continue buttons navigate to the login screen', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: WelcomeScreen()));
+
+    for (final label in [
+      'Continue with Google',
+      'Continue with Github',
+      'Continue with Facebook',
+    ]) {
+      await tester.ensureVisible(find.text(label));
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Login to your account'), findsOneWidget);
+      Navigator.of(tester.element(find.text('Login to your account'))).pop();
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('login fields accept input and expose their controls', (
     WidgetTester tester,
   ) async {

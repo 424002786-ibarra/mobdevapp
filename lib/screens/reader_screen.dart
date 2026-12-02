@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../data/book.dart';
+import '../data/library.dart';
 import '../theme/app_theme.dart';
 
 class _FontOption {
@@ -29,6 +32,7 @@ const _pageColors = [
 const _darkBackground = Color(0xFF16181C);
 const _darkText = Color(0xFFE3E5E8);
 
+/// Holds the display preferences that can be changed in the reader.
 class ReaderSettings extends ChangeNotifier {
   int font = 0;
   double scale = 1.0;
@@ -37,15 +41,18 @@ class ReaderSettings extends ChangeNotifier {
   int theme = 0;
   bool dark = false;
 
+  /// Applies a preference change and tells the reader to rebuild.
   void update(VoidCallback change) {
     change();
     notifyListeners();
   }
 }
 
+/// Keeps setting values within range and rounds them to one decimal place.
 double _step(double value, double delta, double min, double max) =>
     (((value + delta).clamp(min, max)) * 10).round() / 10;
 
+/// Displays a book with page navigation, search, bookmarks, and reading options.
 class ReaderScreen extends StatefulWidget {
   const ReaderScreen({super.key, required this.book});
 
@@ -99,6 +106,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
+  /// Saves the current page and bookmarks without rewriting the book content.
   void _toggleBookmark() {
     setState(() {
       if (!_book.bookmarks.remove(_page)) {
@@ -108,8 +116,20 @@ class _ReaderScreenState extends State<ReaderScreen> {
         _snack('Bookmark removed.');
       }
     });
+    unawaited(_saveProgress());
   }
 
+  /// Stores the current page and bookmarks without rewriting chapter text.
+  Future<void> _saveProgress() async {
+    if (_book.persistenceId == null) return;
+    try {
+      await Library.instance.persistProgress();
+    } catch (error) {
+      if (mounted) _snack('Could not save reading progress: $error');
+    }
+  }
+
+  /// Searches the book's pages and jumps to the next matching result.
   Future<void> _openSearch() async {
     final query = await showDialog<String>(
       context: context,
@@ -130,6 +150,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     _snack('"${query.trim()}" was not found.');
   }
 
+  /// Lists the book's chapters and jumps to the selected chapter.
   void _openChapters() {
     showModalBottomSheet<void>(
       context: context,
@@ -159,6 +180,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     );
   }
 
+  /// Opens the sheet with font, spacing, brightness, and color controls.
   void _openSettings() {
     showModalBottomSheet<void>(
       context: context,
@@ -178,9 +200,11 @@ class _ReaderScreenState extends State<ReaderScreen> {
     return ListenableBuilder(
       listenable: _settings,
       builder: (context, _) {
-        final bg = _settings.dark ? _darkBackground : _pageColors[_settings.theme];
+        final bg =
+            _settings.dark ? _darkBackground : _pageColors[_settings.theme];
         final fg = _settings.dark ? _darkText : AppTheme.textDark;
-        final barColor = _settings.dark ? const Color(0xFF23262B) : Colors.white;
+        final barColor =
+            _settings.dark ? const Color(0xFF23262B) : Colors.white;
 
         return Scaffold(
           backgroundColor: bg,
@@ -242,12 +266,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       PageView.builder(
                         controller: _controller,
                         itemCount: total,
-                        onPageChanged: (i) => setState(() {
-                          _page = i;
-                          _book.lastPage = i;
-                        }),
+                        onPageChanged: (i) {
+                          setState(() {
+                            _page = i;
+                            _book.lastPage = i;
+                          });
+                          unawaited(_saveProgress());
+                        },
                         itemBuilder: (_, i) => _buildPage(i, fg),
                       ),
+                      // This transparent layer dims the page to match the brightness setting.
                       Positioned.fill(
                         child: IgnorePointer(
                           child: ColoredBox(
@@ -263,6 +291,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     ],
                   ),
                 ),
+                // Keep page jumping and the current page count together at the bottom.
                 Container(
                   color: barColor,
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
@@ -310,6 +339,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     );
   }
 
+  /// Builds one page, including the book details and chapter heading when needed.
   Widget _buildPage(int index, Color fg) {
     final page = _book.pages[index];
     final font = _fonts[_settings.font];
@@ -327,6 +357,22 @@ class _ReaderScreenState extends State<ReaderScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (index == 0) ...[
+            if (_book.coverBytes != null) ...[
+              Center(
+                child: Image.memory(
+                  _book.coverBytes!,
+                  width: 160,
+                  height: 220,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const Icon(
+                    Icons.menu_book,
+                    size: 96,
+                    color: AppTheme.primary,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+            ],
             Text(
               _book.title,
               style: TextStyle(
@@ -336,7 +382,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            Text('by ${_book.author}', style: TextStyle(fontSize: 16, color: fg)),
+            Text('by ${_book.author}',
+                style: TextStyle(fontSize: 16, color: fg)),
             const SizedBox(height: 32),
           ],
           if (page.isChapterStart) ...[
@@ -361,6 +408,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   }
 }
 
+/// Shows the reader's appearance controls in a scrollable bottom sheet.
 class _SettingsSheet extends StatelessWidget {
   const _SettingsSheet({required this.settings});
 
@@ -379,7 +427,8 @@ class _SettingsSheet extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text('Text',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                    style:
+                        TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -429,10 +478,10 @@ class _SettingsSheet extends StatelessWidget {
                       increaseIcon: Icons.text_increase,
                       decreaseTooltip: 'Smaller text',
                       increaseTooltip: 'Larger text',
-                      onDecrease: () => settings.update(() =>
-                          settings.scale = _step(settings.scale, -0.1, 0.8, 1.8)),
-                      onIncrease: () => settings.update(() =>
-                          settings.scale = _step(settings.scale, 0.1, 0.8, 1.8)),
+                      onDecrease: () => settings.update(() => settings.scale =
+                          _step(settings.scale, -0.1, 0.8, 1.8)),
+                      onIncrease: () => settings.update(() => settings.scale =
+                          _step(settings.scale, 0.1, 0.8, 1.8)),
                     ),
                     _Stepper(
                       label: '${(settings.spacing * 100).round()}%',
@@ -449,7 +498,8 @@ class _SettingsSheet extends StatelessWidget {
                 ),
                 const Divider(height: 36),
                 const Text('Light',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                    style:
+                        TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                 Row(
                   children: [
                     const Icon(Icons.brightness_low, size: 20),
@@ -485,7 +535,9 @@ class _SettingsSheet extends StatelessWidget {
                               color: settings.theme == i && !settings.dark
                                   ? AppTheme.primary
                                   : Colors.black12,
-                              width: settings.theme == i && !settings.dark ? 2.5 : 1,
+                              width: settings.theme == i && !settings.dark
+                                  ? 2.5
+                                  : 1,
                             ),
                           ),
                         ),
@@ -516,6 +568,7 @@ class _SettingsSheet extends StatelessWidget {
   }
 }
 
+/// Displays a value between decrease and increase controls.
 class _Stepper extends StatelessWidget {
   const _Stepper({
     required this.label,
@@ -569,6 +622,7 @@ class _Stepper extends StatelessWidget {
   }
 }
 
+/// Collects the search phrase entered by the reader.
 class _SearchDialog extends StatefulWidget {
   const _SearchDialog();
 

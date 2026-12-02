@@ -2,12 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'data/library.dart';
 import 'screens/bookshelf_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'theme/app_theme.dart';
 
-void main() {
+/// Initializes plugins and restores the local library before building the app.
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Library.instance.initialize();
   runApp(const EbookConnectApp());
 }
 
@@ -21,6 +25,7 @@ class EbookConnectApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       initialRoute: '/',
+      // Centralizes the named screens used by app navigation.
       routes: {
         '/': (_) => const _SplashGate(),
         '/welcome': (_) => const WelcomeScreen(),
@@ -44,6 +49,7 @@ class _SplashGateState extends State<_SplashGate> {
   @override
   void initState() {
     super.initState();
+    // Replace the splash route so Back doesn't return to it.
     _timer = Timer(const Duration(seconds: 2), () {
       if (mounted) Navigator.of(context).pushReplacementNamed('/welcome');
     });

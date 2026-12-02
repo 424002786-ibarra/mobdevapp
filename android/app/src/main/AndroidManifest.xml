@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        android:label="ibarra_andrewkim_week14"
+        android:label="EbookConnect"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

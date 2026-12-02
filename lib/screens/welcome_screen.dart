@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import 'login_screen.dart';
 import 'register_screen.dart';
 
+/// Offers the main paths into the app: registration, login, and social sign-in.
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
@@ -19,6 +20,7 @@ class WelcomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 28),
+              // The badges sit on top of the welcome illustration.
               SizedBox(
                 height: screenWidth * 0.75,
                 child: Stack(
@@ -74,20 +76,19 @@ class WelcomeScreen extends StatelessWidget {
                     _SocialButton(
                       label: 'Continue with Google',
                       image: 'assets/images/google-color.png',
-                      onPressed: () => _showAuthUnavailable(context, 'Google'),
+                      onPressed: () => _openLogin(context),
                     ),
                     const SizedBox(height: 14),
                     _SocialButton(
                       label: 'Continue with Github',
                       image: 'assets/images/github.png',
-                      onPressed: () => _showAuthUnavailable(context, 'GitHub'),
+                      onPressed: () => _openLogin(context),
                     ),
                     const SizedBox(height: 14),
                     _SocialButton(
                       label: 'Continue with Facebook',
                       image: 'assets/images/facebook-logo.png',
-                      onPressed: () =>
-                          _showAuthUnavailable(context, 'Facebook'),
+                      onPressed: () => _openLogin(context),
                     ),
                   ],
                 ),
@@ -102,11 +103,7 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   TextButton(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const LoginScreen(),
-                      ),
-                    ),
+                    onPressed: () => _openLogin(context),
                     style: TextButton.styleFrom(
                       foregroundColor: AppTheme.primary,
                       padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -126,6 +123,7 @@ class WelcomeScreen extends StatelessWidget {
   }
 }
 
+/// Reusable provider button that opens the app's login screen.
 class _SocialButton extends StatelessWidget {
   const _SocialButton({
     required this.label,
@@ -172,15 +170,17 @@ class _SocialButton extends StatelessWidget {
   }
 }
 
+/// Opens registration while keeping the welcome screen underneath it.
 void _openRegister(BuildContext context) {
   Navigator.of(context).push(
     MaterialPageRoute<void>(builder: (_) => const RegisterScreen()),
   );
 }
 
-void _showAuthUnavailable(BuildContext context, String provider) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text('$provider sign-in is not configured yet.')),
+/// Opens the app's login screen.
+void _openLogin(BuildContext context) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
   );
 }
 
