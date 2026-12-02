@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../brand_widgets.dart';
 import '../theme/app_theme.dart';
 import 'login_screen.dart';
 import 'register_screen.dart';
 
-/// Offers the main paths into the app: registration, login, and social sign-in.
+/// Offers the main paths into the app: registration and login.
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
@@ -15,155 +14,142 @@ class WelcomeScreen extends StatelessWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SizedBox(height: 28),
-              // The badges sit on top of the welcome illustration.
-              SizedBox(
-                height: screenWidth * 0.75,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    Image.asset(
-                      'assets/images/try.png',
-                      fit: BoxFit.cover,
-                      alignment: Alignment.center,
-                    ),
-                    
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'WELCOME, BOOKWORM!',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textDark,
-                ),
-              ),
-              const SizedBox(height: 12),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 34),
-                child: Text(
-                  'CARRY YOUR PERSONAL LIBRARY WHEREVER YOU GO.\n \nYOUR DIGITAL LIBRARY AWAITS!',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    height: 1.35,
-                    color: AppTheme.textMuted,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: IntrinsicHeight(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(
+                        height: screenWidth * 0.78,
+                        child: Image.asset(
+                          'assets/images/try.png',
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 18),
+                        child: Text(
+                          'WELCOME, BOOKWORM!',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 24,
+                            height: 1.15,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.5,
+                            color: AppTheme.textDark,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 26),
+                        child: Text(
+                          'CARRY YOUR PERSONAL LIBRARY WHEREVER YOU GO.\n \nYOUR DIGITAL LIBRARY AWAITS!',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 12,
+                            height: 1.35,
+                            color: AppTheme.textMuted,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                        child: SizedBox(
+                          height: 50,
+                          child: ElevatedButton(
+                            onPressed: () => _openRegister(context),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppTheme.primary,
+                              foregroundColor: Colors.white,
+                              elevation: 8,
+                              shadowColor: AppTheme.primary.withValues(
+                                alpha: 0.28,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                            ),
+                            child: const Text(
+                              'START READING',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Text(
+                            'Already have an Account',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppTheme.textMuted,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          TextButton(
+                            onPressed: () => _openLogin(context),
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppTheme.primary,
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 6),
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            child: const Text('Login'),
+                          ),
+                        ],
+                      ),
+                      const Spacer(),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16),
+                        child: Text.rich(
+                          TextSpan(
+                            style: TextStyle(
+                              fontSize: 9,
+                              color: AppTheme.textMuted,
+                            ),
+                            children: [
+                              TextSpan(text: 'BY CONTINUING YOU AGREE TO OUR '),
+                              TextSpan(
+                                text: 'TERMS',
+                                style: TextStyle(
+                                  color: AppTheme.primary,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                              TextSpan(text: ' AND '),
+                              TextSpan(
+                                text: 'PRIVACY POLICY',
+                                style: TextStyle(
+                                  color: AppTheme.primary,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ],
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(height: 38),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 60),
-                child: PrimaryActionButton(
-                  text: 'START READING',
-                  onPressed: () => _openRegister(context),
-                ),
-              ),
-              const SizedBox(height: 18),
-              const _OrDivider(),
-              const SizedBox(height: 20),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 60),
-                child: Column(
-                  children: [
-                    _SocialButton(
-                      label: 'Continue with Google',
-                      image: 'assets/images/google-color.png',
-                      onPressed: () => _openLogin(context),
-                    ),
-                    const SizedBox(height: 14),
-                    _SocialButton(
-                      label: 'Continue with Github',
-                      image: 'assets/images/github.png',
-                      onPressed: () => _openLogin(context),
-                    ),
-                    const SizedBox(height: 14),
-                    _SocialButton(
-                      label: 'Continue with Facebook',
-                      image: 'assets/images/facebook-logo.png',
-                      onPressed: () => _openLogin(context),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 48),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text(
-                    'Already have an Account',
-                    style: TextStyle(fontSize: 13, color: AppTheme.textMuted),
-                  ),
-                  const SizedBox(width: 8),
-                  TextButton(
-                    onPressed: () => _openLogin(context),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppTheme.primary,
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: const Text('Login'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 28),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Reusable provider button that opens the app's login screen.
-class _SocialButton extends StatelessWidget {
-  const _SocialButton({
-    required this.label,
-    required this.image,
-    required this.onPressed,
-  });
-
-  final String label;
-  final String image;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 46,
-      width: double.infinity,
-      child: TextButton(
-        onPressed: onPressed,
-        style: TextButton.styleFrom(
-          foregroundColor: AppTheme.textDark,
-          backgroundColor: AppTheme.inputBackground,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
-          ),
-        ),
-        child: Row(
-          children: [
-            Image.asset(image, width: 32, height: 32, fit: BoxFit.contain),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 13,
-                  color: AppTheme.textDark,
-                ),
-              ),
-            ),
-          ],
+            );
+          },
         ),
       ),
     );
@@ -182,25 +168,4 @@ void _openLogin(BuildContext context) {
   Navigator.of(context).push(
     MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
   );
-}
-
-class _OrDivider extends StatelessWidget {
-  const _OrDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Row(
-      children: [
-        Expanded(child: Divider(color: AppTheme.textMuted, thickness: 0.7)),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 28),
-          child: Text(
-            'OR',
-            style: TextStyle(fontSize: 12, color: AppTheme.textDark),
-          ),
-        ),
-        Expanded(child: Divider(color: AppTheme.textMuted, thickness: 0.7)),
-      ],
-    );
-  }
 }

@@ -40,7 +40,8 @@ void main() {
     expect(find.text('Connect,Share,Discover'), findsOneWidget);
 
     await tester.pumpWidget(const MaterialApp(home: WelcomeScreen()));
-    expect(find.text('WELCOME!'), findsOneWidget);
+    expect(find.text('WELCOME, BOOKWORM!'), findsOneWidget);
+    expect(find.text('START READING'), findsOneWidget);
 
     await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
     expect(find.text('Login to your account'), findsOneWidget);
@@ -65,7 +66,7 @@ void main() {
     expect(find.text('Login to your account'), findsOneWidget);
   });
 
-  testWidgets('social continue buttons navigate to the login screen', (
+  testWidgets('welcome screen hides social sign-in and displays policy text', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const MaterialApp(home: WelcomeScreen()));
@@ -75,14 +76,9 @@ void main() {
       'Continue with Github',
       'Continue with Facebook',
     ]) {
-      await tester.ensureVisible(find.text(label));
-      await tester.tap(find.text(label));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Login to your account'), findsOneWidget);
-      Navigator.of(tester.element(find.text('Login to your account'))).pop();
-      await tester.pumpAndSettle();
+      expect(find.text(label), findsNothing);
     }
+    expect(find.textContaining('PRIVACY POLICY'), findsOneWidget);
   });
 
   testWidgets('login fields accept input and expose their controls', (
