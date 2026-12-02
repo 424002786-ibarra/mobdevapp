@@ -20,55 +20,22 @@ class WelcomeScreen extends StatelessWidget {
             children: [
               const SizedBox(height: 28),
               SizedBox(
-                height: screenWidth * 0.59,
+                height: screenWidth * 0.75,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
                     Image.asset(
-                      'assets/images/people at the back.png',
+                      'assets/images/try.png',
                       fit: BoxFit.cover,
                       alignment: Alignment.center,
                     ),
-                    Positioned(
-                      top: 0,
-                      left: screenWidth * 0.31,
-                      child: Container(
-                        width: 52,
-                        height: 52,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFF514B),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.favorite,
-                          color: Colors.white,
-                          size: 27,
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      top: 14,
-                      right: screenWidth * 0.22,
-                      child: Container(
-                        width: 52,
-                        height: 52,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF4C83F4),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.image,
-                          color: Colors.white,
-                          size: 27,
-                        ),
-                      ),
-                    ),
+                    
                   ],
                 ),
               ),
               const SizedBox(height: 12),
               const Text(
-                'WELCOME!',
+                'WELCOME, BOOKWORM!',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
@@ -80,7 +47,7 @@ class WelcomeScreen extends StatelessWidget {
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 34),
                 child: Text(
-                  'Join thousands of users sharing\ncontent and connecting every day.',
+                  'CARRY YOUR PERSONAL LIBRARY WHEREVER YOU GO.\n \nYOUR DIGITAL LIBRARY AWAITS!',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 13,
@@ -93,7 +60,7 @@ class WelcomeScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 60),
                 child: PrimaryActionButton(
-                  text: 'GET STARTED',
+                  text: 'START READING',
                   onPressed: () => _openRegister(context),
                 ),
               ),
