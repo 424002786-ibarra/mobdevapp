@@ -56,10 +56,15 @@ class _BookshelfScreenState extends State<BookshelfScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('"${book.title}" imported successfully.')),
       );
-    } catch (error) {
+    } catch (error, stackTrace) {
+      debugPrint('Could not import selected EPUB: $error\n$stackTrace');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not import this EPUB: $error')),
+        const SnackBar(
+          content: Text(
+            'Could not import this EPUB. Check that the file is a valid EPUB 2 or EPUB 3 book and try again.',
+          ),
+        ),
       );
     } finally {
       if (mounted) setState(() => _isImporting = false);

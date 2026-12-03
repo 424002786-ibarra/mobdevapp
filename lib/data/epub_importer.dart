@@ -6,6 +6,7 @@ import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart' as html_parser;
 
 import 'book.dart';
+import 'epub_archive_importer.dart';
 
 /// Reads an EPUB file and returns the book data used by the app.
 Future<Book> importEpub(
@@ -13,14 +14,8 @@ Future<Book> importEpub(
   required String fallbackTitle,
   required Color coverColor,
 }) async {
-  final bookRef = await EpubReader.openBook(bytes);
-  final epub = EpubBook()
-    ..Schema = bookRef.Schema
-    ..Title = bookRef.Title
-    ..Author = bookRef.Author
-    ..Content = await EpubReader.readContent(bookRef.Content!);
-  return bookFromEpub(
-    epub,
+  return importEpubArchive(
+    bytes,
     fallbackTitle: fallbackTitle,
     coverColor: coverColor,
   );

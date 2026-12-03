@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../data/book.dart';
 import '../data/library.dart';
@@ -82,6 +83,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   void dispose() {
     _controller.dispose();
     _settings.dispose();
+    _book.clearEpubImageCache();
     super.dispose();
   }
 
@@ -398,12 +400,52 @@ class _ReaderScreenState extends State<ReaderScreen> {
             const SizedBox(height: 16),
           ],
           for (final paragraph in page.paragraphs)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: SelectableText('\u2003\u2003$paragraph', style: bodyStyle),
-            ),
+            _buildParagraph(paragraph, bodyStyle),
         ],
       ),
+    );
+  }
+
+  Widget _buildParagraph(String paragraph, TextStyle bodyStyle) {
+    final imageKey = epubImageKeyFromMarker(paragraph);
+    if (imageKey == null) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: SelectableText('\u2003\u2003$paragraph', style: bodyStyle),
+      );
+    }
+
+    final resource = _book.imageResources[imageKey];
+    final bytes = _book.epubImageBytes(imageKey);
+    if (resource == null || bytes == null) return const SizedBox.shrink();
+
+    final availableWidth = MediaQuery.sizeOf(context).width - 48;
+    final pixelRatio = MediaQuery.devicePixelRatioOf(context);
+    final cacheWidth = (availableWidth * pixelRatio).round();
+    final isSvg = resource.mimeType.toLowerCase() == 'image/svg+xml';
+    final image = isSvg
+        ? SvgPicture.memory(
+            bytes,
+            width: availableWidth,
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stackTrace) {
+              debugPrint('Could not render EPUB image "$imageKey": $error');
+              return const Icon(Icons.broken_image_outlined);
+            },
+          )
+        : Image.memory(
+            bytes,
+            width: double.infinity,
+            cacheWidth: cacheWidth > 0 ? cacheWidth : null,
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stackTrace) {
+              debugPrint('Could not render EPUB image "$imageKey": $error');
+              return const Icon(Icons.broken_image_outlined);
+            },
+          );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Center(child: image),
     );
   }
 }

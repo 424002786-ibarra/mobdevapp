@@ -3,6 +3,28 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+const _epubImageMarkerPrefix = '\uE000EPUB_IMAGE:';
+const _epubImageMarkerSuffix = '\uE001';
+
+String epubImageMarker(String key) =>
+    '$_epubImageMarkerPrefix${base64Url.encode(utf8.encode(key)).replaceAll('=', '')}$_epubImageMarkerSuffix';
+
+String? epubImageKeyFromMarker(String paragraph) {
+  final value = paragraph.trim();
+  if (!value.startsWith(_epubImageMarkerPrefix) ||
+      !value.endsWith(_epubImageMarkerSuffix)) {
+    return null;
+  }
+  final encoded = value.substring(
+    _epubImageMarkerPrefix.length,
+    value.length - _epubImageMarkerSuffix.length,
+  );
+  return utf8.decode(base64Url.decode(encoded.padRight(
+    ((encoded.length + 3) ~/ 4) * 4,
+    '=',
+  )));
+}
+
 /// A chapter's title and extracted text.
 class Chapter {
   const Chapter({required this.title, required this.body});
@@ -26,6 +48,34 @@ class BookPage {
   final List<String> paragraphs;
 }
 
+/// Stores a referenced EPUB image in its original encoded form.
+class EpubImageResource {
+  const EpubImageResource({
+    required this.mimeType,
+    required this.base64Data,
+  });
+
+  final String mimeType;
+  final String base64Data;
+
+  factory EpubImageResource.fromBytes(String mimeType, List<int> bytes) =>
+      EpubImageResource(
+        mimeType: mimeType,
+        base64Data: base64Encode(bytes),
+      );
+
+  factory EpubImageResource.fromJson(Map<String, dynamic> json) =>
+      EpubImageResource(
+        mimeType: json['mimeType'] as String,
+        base64Data: json['data'] as String,
+      );
+
+  Map<String, Object?> toJson() => {
+        'mimeType': mimeType,
+        'data': base64Data,
+      };
+}
+
 /// Holds a book's chapters, cover, reading position, and bookmarks.
 class Book {
   Book({
@@ -34,6 +84,7 @@ class Book {
     required this.color,
     required this.chapters,
     this.coverBytes,
+    this.imageResources = const <String, EpubImageResource>{},
   });
 
   final String title;
@@ -41,6 +92,7 @@ class Book {
   final Color color;
   final List<Chapter> chapters;
   final Uint8List? coverBytes;
+  final Map<String, EpubImageResource> imageResources;
 
   bool started = false;
   int lastPage = 0;
@@ -48,12 +100,36 @@ class Book {
   final Set<int> bookmarks = <int>{};
 
   List<BookPage>? _pages;
+  final Map<String, Uint8List> _decodedImageCache = {};
 
   /// Creates the page list only when the reader first needs it.
   List<BookPage> get pages => _pages ??= _paginate();
 
+  /// Decodes images on demand and retains only a small recent-image cache.
+  Uint8List? epubImageBytes(String key) {
+    final cached = _decodedImageCache.remove(key);
+    if (cached != null) {
+      _decodedImageCache[key] = cached;
+      return cached;
+    }
+
+    final resource = imageResources[key];
+    if (resource == null) return null;
+
+    final bytes = Uint8List.fromList(base64Decode(resource.base64Data));
+    _decodedImageCache[key] = bytes;
+    if (_decodedImageCache.length > 4) {
+      _decodedImageCache.remove(_decodedImageCache.keys.first);
+    }
+    return bytes;
+  }
+
+  void clearEpubImageCache() => _decodedImageCache.clear();
+
   /// Restores a saved book and its reading state from JSON.
   factory Book.fromJson(Map<String, dynamic> json) {
+    final savedImages =
+        json['imageResources'] as Map<String, dynamic>? ?? const {};
     final book = Book(
       title: json['title'] as String,
       author: json['author'] as String,
@@ -67,6 +143,12 @@ class Book {
                 body: chapter['body'] as String,
               ))
           .toList(),
+      imageResources: {
+        for (final entry in savedImages.entries)
+          entry.key: EpubImageResource.fromJson(
+            entry.value as Map<String, dynamic>,
+          ),
+      },
     )
       ..started = json['started'] as bool? ?? false
       ..lastPage = json['lastPage'] as int? ?? 0
@@ -85,6 +167,10 @@ class Book {
         'id': persistenceId,
         'color': color.toARGB32(),
         'cover': coverBytes == null ? null : base64Encode(coverBytes!),
+        'imageResources': {
+          for (final entry in imageResources.entries)
+            entry.key: entry.value.toJson(),
+        },
         'chapters': [
           for (final chapter in chapters)
             {'title': chapter.title, 'body': chapter.body},
